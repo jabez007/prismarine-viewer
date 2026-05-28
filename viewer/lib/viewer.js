@@ -38,16 +38,21 @@ class Viewer {
   }
 
   setVersion (version) {
-    version = getVersion(version)
-    if (version === null) {
-      const msg = `${version} is not supported`
+    const requestedVersion = version
+    const resolvedVersion = getVersion(requestedVersion)
+    if (resolvedVersion === null) {
+      const msg = `${requestedVersion} is not supported`
       window.alert(msg)
       console.log(msg)
       return false
     }
-    console.log('Using version: ' + version)
-    this.version = version
-    this.world.setVersion(version)
+    if (resolvedVersion !== requestedVersion) {
+      console.warn(`Version ${requestedVersion} is not explicitly supported, using ${resolvedVersion} instead`)
+    } else {
+      console.log('Using version: ' + resolvedVersion)
+    }
+    this.version = resolvedVersion
+    this.world.setVersion(resolvedVersion)
     this.entities.clear()
     this.primitives.clear()
     return true
