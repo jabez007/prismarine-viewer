@@ -3,7 +3,6 @@ const { makeTextureAtlas } = require('./lib/atlas')
 const { prepareBlocksStates } = require('./lib/modelsBuilder')
 const mcAssets = require('minecraft-assets')
 const getChunk = require('./lib/chunk')
-const { clientAssets } = require('./lib/clientAssets')
 const fs = require('fs-extra')
 
 const supportedVersions = require('./lib/version').supportedVersions
@@ -34,24 +33,19 @@ const blockStatesPath = path.resolve(__dirname, '../public/blocksStates')
 fs.ensureDirSync(texturesPath)
 fs.ensureDirSync(blockStatesPath)
 
-async function prerender () {
-  for (const version of supportedVersions) {
-    const directory = path.join(texturesPath, version)
-    const texture = path.join(texturesPath, version + '.png')
-    const states = path.join(blockStatesPath, version + '.json')
-    if (!process.argv.includes('-f') && [texture, states, directory].every(file => fs.existsSync(file))) continue
+for (const version of supportedVersions) {
+  const directory = path.join(texturesPath, version)
+  const texture = path.join(texturesPath, version + '.png')
+  const states = path.join(blockStatesPath, version + '.json')
+  // The old 26.3 client extraction lacked the package's block state index.
+  const index = path.join(directory, 'blocks_states.json')
+  if (!process.argv.includes('-f') && [texture, states, index].every(file => fs.existsSync(file))) continue
 
-    const assets = version === '26.3' ? await clientAssets(directory) : mcAssets(version)
-    const atlas = makeTextureAtlas(assets)
-    const blocksStates = prepareBlocksStates(assets, atlas)
-    if (assets.directory !== directory) fs.copySync(assets.directory, directory)
-    fs.writeJsonSync(states, blocksStates)
-    fs.writeFileSync(texture, atlas.image)
-    console.log('Generated textures/' + version + '.png')
-  }
+  const assets = mcAssets(version)
+  const atlas = makeTextureAtlas(assets)
+  const blocksStates = prepareBlocksStates(assets, atlas)
+  fs.copySync(assets.directory, directory)
+  fs.writeJsonSync(states, blocksStates)
+  fs.writeFileSync(texture, atlas.image)
+  console.log('Generated textures/' + version + '.png')
 }
-
-prerender().catch(err => {
-  console.error(err)
-  process.exitCode = 1
-})

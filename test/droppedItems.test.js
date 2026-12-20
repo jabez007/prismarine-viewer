@@ -9,25 +9,29 @@ const mockTextureLoads = []
 jest.mock('../viewer/lib/utils', () => ({
   loadJSON: (url, onLoad) => onLoad([
     { name: 'diamond', texture: 'minecraft:items/diamond' },
+    { name: 'oak_planks', texture: 'minecraft:block/oak_planks' },
+    { name: 'poplar_planks', texture: 'minecraft:blocks/poplar_planks' },
+    { name: 'straw_bed', texture: 'blocks/straw_bed' },
     { name: 'decorated_pot', texture: 'minecraft:entity/decorated_pot/decorated_pot_side' }
   ]),
   loadPixels: (path, onLoad) => onLoad({ width: 1, height: 1, data: [255, 255, 255, 255] }),
-  loadTexture: (path, onLoad) => mockTextureLoads.push(onLoad)
+  loadTexture: jest.fn((path, onLoad) => mockTextureLoads.push(onLoad))
 }))
 jest.mock('canvas', () => ({ createCanvas: () => ({}) }))
 jest.mock('../viewer/lib/entity/Entity', () => function () { throw new Error('no entity models here') })
 
 const { Entities } = require('../viewer/lib/entities')
+const { loadTexture } = require('../viewer/lib/utils')
 
 const flush = () => new Promise(resolve => setImmediate(resolve))
 const pos = { x: 0, y: 64, z: 0 }
 const spawn = extra => ({ id: 1, name: 'item', pos, width: 0.25, height: 0.25, ...extra })
 
-function setup () {
+function setup (version = '1.21.4') {
   mockTextureLoads.length = 0
   const scene = new THREE.Scene()
   const entities = new Entities(scene)
-  entities.setVersion('1.21.4')
+  entities.setVersion(version)
   return { scene, entities }
 }
 
@@ -50,6 +54,19 @@ describe('dropped items', () => {
     let missing = 0
     scene.traverse(o => { if (isMissingModel(o)) missing++ })
     expect(missing).toBe(0)
+  })
+
+  it.each([
+    ['26.1', 'oak_planks'],
+    ['26.3', 'poplar_planks'],
+    ['26.3', 'straw_bed']
+  ])('loads a %s dropped block texture for %s', async (version, itemName) => {
+    const { entities } = setup(version)
+    entities.update(spawn({ itemName }))
+    await flush()
+    expect(loadTexture).toHaveBeenLastCalledWith(`textures/${version}/blocks/${itemName}.png`, expect.any(Function))
+    mockTextureLoads.shift()(new THREE.Texture())
+    expect(entities.entities[1].item.pivot.children[0].geometry).toBeInstanceOf(THREE.BoxGeometry)
   })
 
   it.each(['pale_oak_planks', 'decorated_pot'])('falls back to the missing model for %s', async itemName => {

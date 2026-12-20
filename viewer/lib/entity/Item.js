@@ -103,11 +103,13 @@ function getItemMesh (itemName, version, fallback) {
   itemTextures(version).then(byName => {
     if (disposed) return
     const texture = byName[itemName]
-    if (!texture || !/^(minecraft:)?(items|block)\//.test(texture)) {
+    // Older indexes use block/, while 26.3 uses blocks/ for the same sprites.
+    const match = /^(?:minecraft:)?(items|blocks?)\//.exec(texture)
+    if (!match) {
       attach(group, fallback())
       return
     }
-    const isBlock = /^(minecraft:)?block\//.test(texture)
+    const isBlock = match[1] !== 'items'
     const size = isBlock ? BLOCK_SCALE : FLAT_SCALE
     const path = texturePath(version, texture)
     loadPixels(path, pixels => loadTexture(path, map => {
