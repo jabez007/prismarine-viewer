@@ -13,7 +13,13 @@ Web based viewer for servers and bots
 
 [<img src="https://prismarinejs.github.io/prismarine-viewer/test_1.18.1.png" alt="viewer" width="300">](https://prismarinejs.github.io/prismarine-viewer/)
 
-Supports versions 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.1, 1.16.4, 1.17.1, 1.18.1, 1.19, 1.20.1, 1.21.1, 1.21.4. Other versions of the same major (e.g. 1.21.8) render with the textures and models of the closest supported one.
+Supports versions 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 1.16.1, 1.16.4, 1.17.1, 1.18.1, 1.19, 1.20.1, 1.21.1, 1.21.4, 26.1 and 26.3. Other versions of the same major (e.g. 1.21.8) render with the textures and models of the closest supported one.
+
+### Java 26.3
+
+The viewer renders serialized Java 26.3 chunks. Connecting to a live 26.3 server requires a bot or proxy that supports protocol 777. Mineflayer 4.39.1 does not provide that connection.
+
+When building from source, `npm run prepare` downloads Mojang's 26.3 client once for its textures and models. For an offline build, place the official release client at `versions/26.3/26.3.jar` first. The build verifies the archive before reading it. The viewer uses the 26.3 block, collision and biome tables from `@wp2508/minecraft-data` until upstream support is available.
 
 ## Install
 

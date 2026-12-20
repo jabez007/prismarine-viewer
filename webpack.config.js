@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-unused-vars
 const webpack = require('webpack')
+const MinimizerPlugin = require('minimizer-webpack-plugin')
 const path = require('path')
 // const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin
 
@@ -62,6 +63,9 @@ const indexConfig = {
 const workerConfig = {
   entry: './viewer/lib/worker.js',
   mode: 'production',
+  // Webpack 5.114's built-in minifier emits an invalid declaration in
+  // nearley's StreamLexer. Use Terser for the worker that includes it.
+  optimization: { minimizer: [new MinimizerPlugin()] },
   output: {
     path: path.join(__dirname, '/public'),
     filename: './worker.js'

@@ -284,19 +284,19 @@ function renderElement (world, cursor, element, doAO, attr, globalMatrix, global
     let localMatrix = null
     let localShift = null
 
-    if (element.rotation) {
-      localMatrix = buildRotationMatrix(
-        element.rotation.axis,
-        element.rotation.angle
-      )
-
-      localShift = vecsub3(
-        element.rotation.origin,
-        matmul3(
-          localMatrix,
-          element.rotation.origin
-        )
-      )
+    const rotation = element.rotation
+    if (rotation) {
+      if (rotation.axis) {
+        localMatrix = buildRotationMatrix(rotation.axis, rotation.angle)
+      } else {
+        // Some 26.3 hanging signs use Euler angles instead of axis/angle.
+        for (const axis of ['x', 'y', 'z']) {
+          if (!rotation[axis]) continue
+          const matrix = buildRotationMatrix(axis, rotation[axis])
+          localMatrix = localMatrix ? matmulmat3(localMatrix, matrix) : matrix
+        }
+      }
+      localShift = vecsub3(rotation.origin, matmul3(localMatrix, rotation.origin))
     }
 
     const aos = []

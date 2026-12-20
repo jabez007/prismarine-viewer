@@ -7,6 +7,7 @@ public/worker.js*
 public/textures/
 public/blocksStates/
 public/worldBounds.json
+public/registry-26.3.json
 examples/standalone/public/index.js
 examples/standalone/public/worker.js
 examples/standalone/public/textures/

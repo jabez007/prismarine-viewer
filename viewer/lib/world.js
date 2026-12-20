@@ -1,5 +1,4 @@
-const Chunks = require('prismarine-chunk')
-const mcData = require('minecraft-data')
+const getChunk = require('./chunk')
 
 function columnKey (x, z) {
   return `${x},${z}`
@@ -20,12 +19,13 @@ function isCube (shapes) {
 
 class World {
   constructor (version) {
-    this.Chunk = Chunks(version)
+    this.Chunk = getChunk(version)
     this.columns = {}
     this.blockCache = {}
-    this.biomeCache = mcData(version).biomes
+    const chunk = new this.Chunk()
+    this.biomeCache = chunk.registry.biomes
     // 0 before 1.18, -64 after — used by models.js to cull out-of-world faces
-    this.minY = new this.Chunk().minY ?? 0
+    this.minY = chunk.minY ?? 0
   }
 
   addColumn (x, z, json) {
