@@ -11,6 +11,20 @@ const supportedVersions = require('./lib/version').supportedVersions
 const publicPath = path.resolve(__dirname, '../public')
 fs.ensureDirSync(publicPath)
 
+function getAssets (version) {
+  // The fork ships 1.21.9–1.21.11 but its index stops at 1.21.8.
+  // Prefer an exact directory before accepting a same-series fallback.
+  const assets = mcAssets(version)
+  if (assets?.version === version) return assets
+  const directory = path.join(path.dirname(require.resolve('minecraft-assets')), 'minecraft-assets/data', version)
+  if (!fs.existsSync(directory)) return assets
+  return {
+    directory,
+    blocksStates: fs.readJsonSync(path.join(directory, 'blocks_states.json')),
+    blocksModels: fs.readJsonSync(path.join(directory, 'blocks_models.json'))
+  }
+}
+
 async function prerender () {
   await prepareRegistry(path.join(publicPath, 'registry-26.3.json'))
 
@@ -37,7 +51,7 @@ async function prerender () {
     const index = path.join(directory, 'blocks_states.json')
     if (!process.argv.includes('-f') && [texture, states, index].every(file => fs.existsSync(file))) continue
 
-    const assets = mcAssets(version)
+    const assets = getAssets(version)
     const atlas = makeTextureAtlas(assets)
     const blocksStates = prepareBlocksStates(assets, atlas)
     fs.copySync(assets.directory, directory)

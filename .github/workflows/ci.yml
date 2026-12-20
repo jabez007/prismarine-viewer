@@ -24,7 +24,7 @@ jobs:
 
     strategy:
       matrix:
-        mcVersion: ['1.8.8', '1.9.4', '1.10.2', '1.11.2', '1.12.2', '1.13.2', '1.14.4', '1.15.2', '1.16.1', '1.16.4', '1.17.1', '1.18.1', '1.19', '1.20.1', '1.21.1', '1.21.4', '26.1', '26.3']
+        mcVersion: ['1.8.8', '1.9.4', '1.10.2', '1.11.2', '1.12.2', '1.13.2', '1.14.4', '1.15.2', '1.16.1', '1.16.4', '1.17.1', '1.18.1', '1.19', '1.20.1', '1.21.1', '1.21.4', '1.21.11', '26.1', '26.3']
       fail-fast: false
 
     steps:
@@ -41,7 +41,7 @@ jobs:
     - name: Install xi
       run: sudo apt-get update && sudo apt-get install -y libxi-dev libcairo2-dev libjpeg-dev libpango1.0-dev libgif-dev build-essential libglu1-mesa-dev libglew-dev
     - run: npm install
-    - run: npm run jestTest -- -t ${{ matrix.mcVersion }}
+    - run: npm run jestTest -- -t '${{ matrix.mcVersion }}\b'
     - uses: actions/upload-artifact@v4
       with:
         name: test_picture-${{ matrix.mcVersion }}
