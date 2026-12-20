@@ -19,7 +19,9 @@ Supports versions 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2, 1.13.2, 1.14.4, 1.15.2, 
 
 The viewer renders serialized Java 26.3 chunks. Connecting to a live 26.3 server requires a bot or proxy that supports protocol 777. Mineflayer 4.39.1 does not provide that connection.
 
-Source builds use the [`support-java-26.3` branch of node-minecraft-assets](https://github.com/jabez007/node-minecraft-assets/tree/support-java-26.3) for textures and models. The double slash after `jabez007` in `package.json` makes npm use Git so it checks out the pinned asset submodule. GitHub source archives omit that submodule. The build still uses `@wp2508/minecraft-data` for the 26.3 block, collision and biome tables.
+Source builds use the [`support-java-26.3` branch of node-minecraft-assets](https://github.com/jabez007/node-minecraft-assets/tree/support-java-26.3) for textures and models. The double slash after `jabez007` in `package.json` makes npm use Git so it checks out the pinned asset submodule. GitHub source archives omit that submodule.
+
+On the first build, `npm run prepare` fetches the block, collision shape and biome tables from [a pinned revision of `jabez007/minecraft-data`](https://github.com/jabez007/minecraft-data/tree/69a6df5f1bd1034486eb526befe3aca165210c3f/data/pc/26.3) on the `support/pc-26.3` branch. The build verifies and caches the combined tables in `public/registry-26.3.json`. Subsequent builds can reuse this file offline. The standard `minecraft-data` package provides the Node API and data for earlier versions.
 
 ## Install
 

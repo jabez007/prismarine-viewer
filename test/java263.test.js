@@ -34,7 +34,8 @@ describe('Java 26.3', () => {
     const block = world.getBlock(pos)
     expect(block.name).toBe('poplar_log')
     expect(block.getProperties()).toEqual({ axis: 'y' })
-    expect(block.biome.name).toBe('dappled_forest')
+    // The previous registry used a different color for this biome.
+    expect(block.biome).toMatchObject({ name: 'dappled_forest', color: 0x7ca3ff })
 
     const states = require('../public/blocksStates/26.3.json')
     const log = getSectionGeometry(0, -64, 0, world, states)
